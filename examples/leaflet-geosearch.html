@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPin search with leaflet-geosearch</title>
+<!-- npm install leaflet@1.9.4 leaflet-geosearch@5.4.0 next to this package; run gridpin serve -->
+<link rel="stylesheet" href="../node_modules/leaflet/dist/leaflet.css">
+<link rel="stylesheet" href="../node_modules/leaflet-geosearch/dist/geosearch.css">
+<script src="../node_modules/leaflet/dist/leaflet.js"></script>
+<script src="../node_modules/leaflet-geosearch/dist/bundle.min.js"></script>
+<style>html,body,#map{margin:0;height:100%}#map{background:#e8eef3}</style>
+</head><body><div id="map"></div>
+<script type="module">
+import { geosearchProvider } from "../src/index.js";
+import { pageSource } from "./page-source.js";
+const source = await pageSource();
+const map = L.map("map").setView([43.735, 7.42], 14);
+map.addControl(new GeoSearch.GeoSearchControl({ provider: geosearchProvider(source), style: "bar" }));
+</script></body></html>

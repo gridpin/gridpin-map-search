@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPin suggestions in Leaflet</title>
+<!-- npm install leaflet@1.9.4 leaflet-control-geocoder@42.0.0 next to this package; run gridpin serve -->
+<link rel="stylesheet" href="../node_modules/leaflet/dist/leaflet.css">
+<link rel="stylesheet" href="../node_modules/leaflet-control-geocoder/dist/Control.Geocoder.css">
+<script src="../node_modules/leaflet/dist/leaflet.js"></script>
+<script src="../node_modules/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+<style>html,body,#map{margin:0;height:100%}#map{background:#e8eef3}</style>
+</head><body><div id="map"></div>
+<script type="module">
+import { leafletControlGeocoder } from "../src/index.js";
+import { pageSource } from "./page-source.js";
+const source = await pageSource();
+const map = L.map("map").setView([43.735, 7.42], 14); // no tile layer: no network besides the GridPin server
+L.Control.geocoder({ geocoder: leafletControlGeocoder(source, L), collapsed: false,
+  suggestMinLength: 3 }).addTo(map);
+</script></body></html>

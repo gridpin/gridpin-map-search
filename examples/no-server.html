@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPin search without a server</title>
+<!-- npm install maplibre-gl@6.23.0 @maplibre/maplibre-gl-geocoder@1.10.0 gridpin-wasm; a sheet file next to the page -->
+<link rel="stylesheet" href="../node_modules/maplibre-gl/dist/maplibre-gl.css">
+<link rel="stylesheet" href="../node_modules/@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css">
+<script src="../node_modules/@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.js"></script>
+<style>html,body,#map{margin:0;height:100%}#stat{position:absolute;bottom:8px;left:8px;background:#fff;padding:4px 8px;font:12px sans-serif}</style>
+</head><body><div id="map"></div><div id="stat">loading the sheet…</div>
+<script type="module">
+import * as maplibregl from "../node_modules/maplibre-gl/dist/maplibre-gl.mjs";
+import { GridPin } from "../node_modules/gridpin-wasm/gridpin.js";
+import { localGeocoder } from "../src/index.js";
+const sheet = new URLSearchParams(location.search).get("sheet") ?? "sheet.bin";
+const t0 = performance.now();
+const [wasm, bytes] = await Promise.all([fetch("../node_modules/gridpin-wasm/gridpin_wasm.wasm").then((r) => r.arrayBuffer()),
+  fetch(sheet).then((r) => { if (!r.ok) throw new Error(`no sheet at ${sheet}`); return r.arrayBuffer(); })]);
+const gp = await GridPin.load(wasm, bytes);
+const loadMs = performance.now() - t0;
+document.getElementById("stat").textContent = `sheet ${(bytes.byteLength / 1e6).toFixed(1)} MB, loaded in ${loadMs.toFixed(0)} ms; no request from now on`;
+window.gridpinTiming = { sheetBytes: bytes.byteLength, loadMs, gp };
+const map = new maplibregl.Map({ container: "map", style: {"version":8,"sources":{},"layers":[{"id":"bg","type":"background","paint":{"background-color":"#e8eef3"}}]}, center: [7.42, 43.735], zoom: 14 });
+// forwardGeocode is never called with localGeocoderOnly; it is there because the constructor wants an object
+map.addControl(new MaplibreGeocoder({ forwardGeocode: async () => ({ type: "FeatureCollection", features: [] }) },
+  { maplibregl, localGeocoder: localGeocoder(gp), localGeocoderOnly: true, flyTo: { duration: 0 } }));
+</script></body></html>

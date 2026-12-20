@@ -1,0 +1,52 @@
+{
+  "name": "gridpin-map-search",
+  "version": "0.1.0",
+  "description": "Address search on web maps (MapLibre, Leaflet, OpenLayers, deck.gl, Mapbox GL) answered by your own GridPin server or by the engine in the page",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "geocoder",
+    "geocoding",
+    "leaflet",
+    "leaflet-plugin",
+    "maplibre",
+    "openlayers",
+    "deck.gl",
+    "offline",
+    "address search"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gridpin/gridpin-map-search.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "sideEffects": false,
+  "homepage": "https://gridpin.github.io/gridpin-map-search/demo/",
+  "author": {
+    "name": "GridPin",
+    "email": "contact@gridpin.dev"
+  },
+  "peerDependencies": {
+    "leaflet": "^1.9.0 || ^2.0.0-beta.1"
+  },
+  "peerDependenciesMeta": {
+    "leaflet": {
+      "optional": true
+    }
+  }
+}

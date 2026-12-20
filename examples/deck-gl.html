@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPin search in a deck.gl view</title>
+<!-- npm install deck.gl@9.4.2 next to this package; run gridpin serve -->
+<link rel="stylesheet" href="../node_modules/@deck.gl/widgets/dist/stylesheet.css">
+<script src="../node_modules/deck.gl/dist.min.js"></script>
+<style>html,body{margin:0;height:100%;background:#e8eef3}#where{position:absolute;bottom:8px;left:8px;background:#fff;padding:4px 8px;font:12px sans-serif}</style>
+</head><body><div id="where">no address yet</div>
+<script type="module">
+import { deckCustomGeocoder } from "../src/index.js";
+import { pageSource } from "./page-source.js";
+const source = await pageSource();
+const points = [];
+const deckgl = new deck.Deck({
+  initialViewState: { longitude: 7.42, latitude: 43.735, zoom: 13 },
+  controller: true,
+  layers: [],
+  widgets: [new deck._GeocoderWidget({ geocoder: "custom", customGeocoder: deckCustomGeocoder(source),
+    transitionDuration: 0, onGeocode: ({ coordinates }) => {
+      points.push([coordinates.longitude, coordinates.latitude]);
+      document.getElementById("where").textContent = `${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)}`;
+      deckgl.setProps({ layers: [new deck.ScatterplotLayer({ id: "pin", data: points, getPosition: (p) => p,
+        getRadius: 30, getFillColor: [200, 40, 40] })] });
+    } })],
+});
+</script></body></html>

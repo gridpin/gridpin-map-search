@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GridPin search on an OpenLayers map</title>
+<!-- npm install ol@10.11.0 ol-geocoder@4.3.3 next to this package; run gridpin serve -->
+<link rel="stylesheet" href="../node_modules/ol/ol.css">
+<link rel="stylesheet" href="../node_modules/ol-geocoder/dist/ol-geocoder.min.css">
+<script src="../node_modules/ol/dist/ol.js"></script>
+<script src="../node_modules/ol-geocoder/dist/ol-geocoder.js"></script>
+<style>html,body,#map{margin:0;height:100%}#map{background:#e8eef3}</style>
+</head><body><div id="map"></div>
+<script type="module">
+import { olGeocoderProvider } from "../src/index.js";
+const endpoint = new URLSearchParams(location.search).get("endpoint") ?? "http://localhost:8080";
+const map = new ol.Map({ target: "map", view: new ol.View({ center: ol.proj.fromLonLat([7.42, 43.735]), zoom: 14 }) });
+map.addControl(new Geocoder("nominatim", { provider: olGeocoderProvider(endpoint), targetType: "text-input", limit: 5,
+  keepOpen: true }));
+</script></body></html>
