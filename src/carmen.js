@@ -5,18 +5,25 @@
 
 export const WEAK_MARK = " (approximate)";
 
+/** Is the answer not the address that was typed? The engine marks its weak answers itself. A suggestion repeats the
+ * typed house number in its label even when the street has no such house; then its point is the street's. */
+export function doubtful(hit) {
+  if (hit.weak) return true;
+  return Boolean(hit.label) && hit.precision === "street" && hit.label !== `${hit.street}, ${hit.commune}`;
+}
+
 /** The text a person reads: "27 Boulevard des Moulins, 98000 Monaco". A suggestion already has its label. */
 export function label(hit) {
-  if (hit.label) return hit.label;
+  if (hit.label) return doubtful(hit) ? hit.label + WEAK_MARK : hit.label;
   const street = [hit.housenumber, hit.street].filter(Boolean).join(" ");
   const place = [hit.postcode, hit.commune].filter(Boolean).join(" ");
   const text = [street, place].filter(Boolean).join(", ") || hit.region || "";
   return hit.weak ? text + WEAK_MARK : text;
 }
 
-/** Answers not weak first, the order of the engine kept inside each group. */
+/** Answers without doubt first, the order of the engine kept inside each group. */
 export function ordered(hits) {
-  return [...hits.filter((h) => !h.weak), ...hits.filter((h) => h.weak)];
+  return [...hits.filter((h) => !doubtful(h)), ...hits.filter(doubtful)];
 }
 
 const PLACE_TYPE = { house: "address", interp: "address", near: "address", street: "address", intersection: "address",
@@ -45,7 +52,7 @@ export function toCarmen(hit) {
     place_type: [PLACE_TYPE[hit.precision] ?? "place"],
     relevance: typeof hit.confidence === "number" ? hit.confidence : undefined,
     context,
-    properties: { source: "gridpin", precision: hit.precision, weak: Boolean(hit.weak), confidence: hit.confidence ?? null,
+    properties: { source: "gridpin", precision: hit.precision, weak: doubtful(hit), confidence: hit.confidence ?? null,
       match_level: hit.match_level ?? null },
   };
 }

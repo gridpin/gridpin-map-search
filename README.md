@@ -99,6 +99,8 @@ Pass this `source` to any adapter except `olGeocoderProvider`.
 
 - An answer the engine doubts ends with "(approximate)" and comes after the others. The deck.gl widget can only fly to
   a point, so it gets no doubtful answer.
+- A suggestion with a house number that the street does not have ends with "(approximate)" too: its point is the
+  street, not the house.
 - A server that does not answer is an error, not an empty list.
 - An address that is not found gives an empty list.
 

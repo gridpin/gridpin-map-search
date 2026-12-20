@@ -65,6 +65,23 @@ test("a weak answer is marked and comes after the others in every adapter", asyn
   assert.equal(await deckCustomGeocoder(onlyTown).geocode("monaco", ""), null);
 });
 
+test("a suggestion with a house number the street does not have is marked and comes after the real house", async () => {
+  const street = { street: "Avenue Saint-Charles", commune: "Monaco", lat: 43.7422443, lon: 7.4268994, precision: "street" };
+  const noHouse = { ...street, label: "12 Avenue Saint-Charles, Monaco" };
+  const numberLast = { ...street, label: "Avenue Saint-Charles 12, Monaco" };
+  const onlyStreet = { ...street, label: "Avenue Saint-Charles, Monaco" };
+  const source = fromServer({ endpoint: "http://gp.test",
+    fetch: fakeServer({ suggestions: [noHouse, numberLast, onlyStreet, SUGGESTION] }).fetch });
+  const expected = ["Avenue Saint-Charles, Monaco", SUGGESTION.label,
+    "12 Avenue Saint-Charles, Monaco (approximate)", "Avenue Saint-Charles 12, Monaco (approximate)"];
+  assert.deepEqual((await leafletControlGeocoder(source, L).suggest("12 avenue")).map((r) => r.name), expected);
+  const api = maplibreGeocoderApi(source);
+  const { suggestions } = await api.getSuggestions({ query: "12 avenue" });
+  assert.deepEqual(suggestions.map((s) => s.text), expected);
+  assert.equal((await api.searchByPlaceId({ query: suggestions[2].placeId })).place.properties.weak, true);
+  assert.equal((await api.searchByPlaceId({ query: suggestions[0].placeId })).place.properties.weak, false);
+});
+
 test("each adapter puts latitude and longitude where its library reads them", async () => {
   const { fetch } = fakeServer({ results: [HOUSE] });
   const source = fromServer({ endpoint: "http://gp.test", fetch });
